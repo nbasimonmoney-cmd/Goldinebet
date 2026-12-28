@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLDINEBET</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#edf2f8;color:#172b43}
+header{background:#10243c;color:white;padding:20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#e5bd52}
+button{border:0;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:bold}
+.primary{background:#cba33e;color:#10243c}
+.logout{background:#e9edf3;color:#172b43}
+nav{background:#1c3856;padding:12px;display:flex;gap:10px;overflow-x:auto}
+nav button{background:#294a69;color:white;white-space:nowrap}
+main{padding:20px;max-width:1000px;margin:auto}
+.card{background:white;padding:20px;border-radius:14px;margin:15px 0;box-shadow:0 3px 12px #0001}
+input{display:block;width:100%;padding:14px;margin:12px 0;border:1px solid #ccd5df;border-radius:8px;font-size:16px}
+h1{color:#173653}
+.stat{display:inline-block;background:#f9f1dc;padding:18px;border-radius:10px;margin:5px}
+.hidden{display:none}
+.small{color:#64748b;font-size:13px}
+footer{text-align:center;padding:25px;color:#64748b}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">GOLDINEBET</div>
+ <button id="topButton" class="primary" onclick="logout()">Logout</button>
+</header>
+
+<section id="loginPage">
+ <main>
+  <div class="card" style="max-width:430px;margin:50px auto">
+   <h1>Welcome to GOLDINEBET</h1>
+   <p>Sign in to access your sports dashboard.</p>
+
+   <form onsubmit="login(event)">
+    <input id="username" placeholder="Username" required>
+    <input id="password" type="password" placeholder="Password" required>
+    <button class="primary" style="width:100%">Login</button>
+   </form>
+
+   <p id="message" style="color:#dc3545"></p>
+   <p class="small">
+    Demo username: demo<br>
+    Demo password: demo123
+   </p>
+  </div>
+ </main>
+</section>
+
+<section id="dashboard" class="hidden">
+
+ <nav>
+  <button onclick="showTab('home')">Home</button>
+  <button onclick="showTab('NBA')">NBA</button>
+  <button onclick="showTab('NFL')">NFL</button>
+  <button onclick="showTab('NHL')">NHL</button>
+  <button onclick="showTab('WNBA')">WNBA</button>
+  <button onclick="showTab('account')">Account</button>
+ </nav>
+
+ <main>
+
+  <div id="home" class="tab">
+   <h1 id="welcome">Welcome!</h1>
+   <p>Your GOLDINEBET sports dashboard.</p>
+
+   <div class="stat"><b>4</b><br>Sports leagues</div>
+   <div class="stat"><b>Active</b><br>Demo account</div>
+
+   <div class="card">
+    <h2>Sports Centre</h2>
+    <p>Explore league information, player statistics and sports news.</p>
+   </div>
+
+   <div class="card">
+    <h2>Virtual Predictions</h2>
+    <p>Make non-monetary predictions for fun.</p>
+    <input id="prediction" placeholder="Enter your sports prediction">
+    <button class="primary" onclick="savePrediction()">Save Prediction</button>
+    <p id="predictionMessage"></p>
+   </div>
+
+   <div class="card">
+    <h2>Your Prediction History</h2>
+    <div id="history">No predictions yet.</div>
+   </div>
+  </div>
+
+  <div id="league" class="tab hidden">
+   <h1 id="leagueTitle"></h1>
+   <div class="card">
+    <h2>League Information</h2>
+    <p id="leagueDescription"></p>
+    <p>Explore teams, player statistics and match updates.</p>
+   </div>
+  </div>
+
+  <div id="account" class="tab hidden">
+   <div class="card">
+    <h1>My Account</h1>
+    <p id="accountName"></p>
+    <p>Account type: Demo</p>
+    <button class="logout" onclick="logout()">Logout</button>
+   </div>
+  </div>
+
+ </main>
+</section>
+
+<footer>
+ GOLDINEBET © 2026 | Sports Information and Virtual Predictions
+</footer>
+
+<script>
+let predictions=[];
+
+function login(event){
+ event.preventDefault();
+
+ const user=document.getElementById("username").value.trim();
+ const pass=document.getElementById("password").value;
+
+ if(user==="demo" && pass==="demo123"){
+  sessionStorage.setItem("goldinebetUser",user);
+  openDashboard(user);
+ }else{
+  document.getElementById("message").textContent="Incorrect login details.";
+ }
+}
+
+function openDashboard(user){
+ document.getElementById("loginPage").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("topButton").classList.remove("hidden");
+
+ document.getElementById("welcome").textContent="Welcome, "+user+"!";
+ document.getElementById("accountName").textContent="Username: "+user;
+
+ showTab("home");
+}
+
+function logout(){
+ sessionStorage.removeItem("goldinebetUser");
+
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("loginPage").classList.remove("hidden");
+ document.getElementById("topButton").classList.add("hidden");
+ document.getElementById("password").value="";
+ document.getElementById("message").textContent="You have logged out.";
+}
+
+function showTab(name){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+
+ if(["NBA","NFL","NHL","WNBA"].includes(name)){
+  document.getElementById("league").classList.remove("hidden");
+  document.getElementById("leagueTitle").textContent=name+" Centre";
+  document.getElementById("leagueDescription").textContent=
+  "Welcome to the "+name+" sports information centre.";
+ }else{
+  document.getElementById(name).classList.remove("hidden");
+ }
+}
+
+function savePrediction(){
+ const value=document.getElementById("prediction").value.trim();
+
+ if(!value)return;
+
+ predictions.push(value);
+ document.getElementById("prediction").value="";
+ document.getElementById("predictionMessage").textContent="Prediction saved!";
+
+ document.getElementById("history").innerHTML=
+ predictions.map((p,i)=>
+ "<p>"+(i+1)+". "+escapeHTML(p)+"</p>"
+ ).join("");
+}
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c]));
+}
+
+document.getElementById("topButton").classList.add("hidden");
+
+const saved=sessionStorage.getItem("goldinebetUser");
+
+if(saved==="demo"){
+ openDashboard(saved);
+}
+</script>
+
+</body>
+</html>
